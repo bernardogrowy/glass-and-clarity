@@ -11,6 +11,13 @@ service cloud.firestore {
       }
     }
 
+    // Assinatura Premium: a pessoa só LÊ a dela. Quem grava é o servidor (webhook do Stripe, com o
+    // Admin SDK, que não passa por estas regras). Fica fora de users/{uid}, onde ela pode escrever.
+    match /subscriptions/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
     // Todo o resto é negado.
     match /{document=**} {
       allow read, write: if false;

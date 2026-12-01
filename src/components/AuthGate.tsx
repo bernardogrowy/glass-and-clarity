@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/auth-store";
 import { CLOUD_BINDINGS } from "@/lib/cloud-bindings";
 import { flushCloudSync, startCloudSync } from "@/lib/cloud-sync";
 import { isFirebaseConfigured } from "@/lib/firebase";
+import { startSubscriptionSync } from "@/lib/subscription-store";
 
 const PUBLIC_PATHS = ["/login"];
 /** Se a nuvem demorar mais que isso (rede ruim), segue com o que há no aparelho. */
@@ -40,20 +41,21 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!uid) return;
-    let remaining = CLOUD_BINDINGS.length;
+    // Os stores e mais a assinatura: sem saber o plano, quem assina veria a tela de bloqueio.
+    let remaining = CLOUD_BINDINGS.length + 1;
     let finished = false;
     const finish = () => {
       if (finished) return;
       finished = true;
       setSyncedUid(uid);
     };
+    const ready = () => {
+      remaining -= 1;
+      if (remaining <= 0) finish();
+    };
 
-    const syncs = CLOUD_BINDINGS.map((binding) =>
-      startCloudSync(uid, binding, () => {
-        remaining -= 1;
-        if (remaining <= 0) finish();
-      }),
-    );
+    const syncs = CLOUD_BINDINGS.map((binding) => startCloudSync(uid, binding, ready));
+    const stopSubscription = startSubscriptionSync(uid, ready);
     const timeout = setTimeout(finish, SYNC_TIMEOUT_MS);
     const flushWhenHidden = () => {
       if (document.visibilityState === "hidden") void flushCloudSync();
@@ -64,6 +66,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       clearTimeout(timeout);
       document.removeEventListener("visibilitychange", flushWhenHidden);
       syncs.forEach((sync) => sync.stop());
+      stopSubscription();
     };
   }, [uid]);
 

@@ -16,6 +16,7 @@ import { signOut } from "@/lib/auth-store";
 import { isFirebaseConfigured } from "@/lib/firebase";
 import { AppShell } from "@/components/AppShell";
 import { MascotAvatar } from "@/components/MascotAvatar";
+import { SubscriptionCard } from "@/components/premium/SubscriptionCard";
 import { SrsSettingsSheet } from "@/components/SrsSettingsSheet";
 import {
   Dialog,
@@ -28,6 +29,7 @@ import { getVocabMasteryPct, useFlashcardsStore } from "@/lib/flashcards-store";
 import {
   ASSUNTO_LABELS,
   CORRECAO_LABELS,
+  FORMATO_LABELS,
   MOTIVO_LABELS,
   NIVEL_INFO,
   useOnboardingStore,
@@ -125,6 +127,8 @@ function Perfil() {
           Editar perfil
         </button>
       </div>
+
+      <SubscriptionCard />
 
       <h2 className="mt-8 mb-4 font-display text-xl">Curso atual</h2>
       <div className="surface rounded-3xl p-5">
@@ -345,6 +349,18 @@ function Perfil() {
                   )}
                 </div>
               </div>
+              {onboarding.answers.formatos.length > 0 && (
+                <div>
+                  <p className="text-xs text-muted-foreground">Gosta de consumir</p>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {onboarding.answers.formatos.map((f) => (
+                      <span key={f} className="bg-muted rounded-full px-3 py-1 text-xs">
+                        {FORMATO_LABELS[f]}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div>
                 <p className="text-xs text-muted-foreground">Preferência de correção</p>
                 <p className="mt-0.5 font-medium">

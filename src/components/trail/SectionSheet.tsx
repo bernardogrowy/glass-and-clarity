@@ -1,6 +1,6 @@
-import { ArrowUp, Check, Lock, Play, X } from "lucide-react";
+import { ArrowUp, Check, Crown, Lock, Play, X } from "lucide-react";
 import { BottomSheet } from "@/components/trail/BottomSheet";
-import { getVisibleSections, getVisibleUnits, isReviewSection, type Unit } from "@/lib/trail";
+import { getVisibleSections, getVisibleUnits, type Unit } from "@/lib/trail";
 import {
   getAdjacentUnit,
   getUnitProgress,
@@ -18,16 +18,21 @@ export function SectionSheet({
   viewingUnitId,
   trailName,
   onSelectUnit,
+  isPremiumLocked,
+  onPremium,
   onBackToCurrent,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   trail: TrailState;
-  /** Nível do perfil: decide quais seções aparecem e quais são só revisão. */
+  /** Nível do perfil: decide quais seções aparecem. */
   level: string;
   viewingUnitId: string | null;
   trailName: string;
   onSelectUnit: (unit: Unit) => void;
+  isPremiumLocked: (unit: Unit) => boolean;
+  /** Toque numa unidade Premium. */
+  onPremium: (unit: Unit) => void;
   onBackToCurrent: () => void;
 }) {
   return (
@@ -54,7 +59,6 @@ export function SectionSheet({
         </div>
 
         {getVisibleSections(level).map((section) => {
-          const review = isReviewSection(section, level);
           const sectionOpen =
             section.units.length > 0 &&
             getUnitStatus(trail, section.units[0]!, level) !== "bloqueada";
@@ -77,10 +81,7 @@ export function SectionSheet({
                 >
                   {section.title}
                 </h3>
-                <span className="text-sm text-muted-foreground">
-                  {section.level}
-                  {review && " · revisão"}
-                </span>
+                <span className="text-sm text-muted-foreground">{section.level}</span>
               </div>
 
               {section.units.length === 0 ? (
@@ -94,14 +95,16 @@ export function SectionSheet({
                     const { done, total, pct } = getUnitProgress(trail, unit);
                     const previous = getAdjacentUnit(unit, -1, level);
                     const isViewing = unit.id === viewingUnitId;
-                    const locked = status === "bloqueada";
+                    // Premium vem antes: fecha a unidade mesmo que a ordem já a liberasse.
+                    const premium = isPremiumLocked(unit);
+                    const locked = premium || status === "bloqueada";
                     return (
                       <li key={unit.id}>
                         <button
                           type="button"
-                          disabled={locked}
+                          disabled={locked && !premium}
                           aria-current={isViewing ? "true" : undefined}
-                          onClick={() => onSelectUnit(unit)}
+                          onClick={() => (premium ? onPremium(unit) : onSelectUnit(unit))}
                           className={cn(
                             "press flex w-full items-center gap-4 rounded-3xl p-4 text-left",
                             locked && "border-2 border-dashed border-foreground/25 bg-transparent",
@@ -115,12 +118,15 @@ export function SectionSheet({
                           <span
                             className={cn(
                               "grid h-12 w-12 shrink-0 place-items-center rounded-full",
-                              status === "concluida" && "bg-mint",
-                              status === "atual" && "glass-dark",
+                              !locked && status === "concluida" && "bg-mint",
+                              !locked && status === "atual" && "glass-dark",
                               locked && "bg-card",
+                              premium && "bg-gold",
                             )}
                           >
-                            {status === "concluida" ? (
+                            {premium ? (
+                              <Crown className="h-5 w-5" />
+                            ) : status === "concluida" ? (
                               <Check className="h-5 w-5" />
                             ) : status === "atual" ? (
                               <Play className="h-5 w-5" />
@@ -138,12 +144,18 @@ export function SectionSheet({
                               Unidade {unit.number} · {unit.title}
                             </span>
                             <span className="block text-sm text-muted-foreground">
-                              {status === "concluida" && `Concluída · ${done} de ${total}`}
-                              {status === "atual" && `Em andamento · ${done} de ${total}`}
-                              {locked &&
+                              {premium && "Premium · toque para ver"}
+                              {!locked &&
+                                status === "concluida" &&
+                                `Concluída · ${done} de ${total}`}
+                              {!locked &&
+                                status === "atual" &&
+                                `Em andamento · ${done} de ${total}`}
+                              {!premium &&
+                                locked &&
                                 `Bloqueada · passe no checkpoint da Unidade ${previous?.number ?? unit.number - 1}`}
                             </span>
-                            {status === "atual" && (
+                            {!locked && status === "atual" && (
                               <span
                                 aria-hidden="true"
                                 className="mt-2 block h-2 overflow-hidden rounded-full bg-foreground/10"

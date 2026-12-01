@@ -37,6 +37,8 @@
   --color-peach: var(--peach);
   --color-butter: var(--butter);
   --color-lilac: var(--lilac);
+  --color-gold: var(--gold);
+  --color-gold-strong: var(--gold-strong);
 }
 
 :root {
@@ -65,6 +67,9 @@
   --peach: oklch(0.88 0.08 50);
   --butter: oklch(0.96 0.07 105);
   --lilac: oklch(0.88 0.06 295);
+  /* Premium: ouro suave (champanhe), na mesma família pastel dos outros tons. */
+  --gold: oklch(0.9 0.1 88);
+  --gold-strong: oklch(0.78 0.13 80);
   --gradient-app: radial-gradient(120% 60% at 0% 0%, oklch(0.93 0.06 170 / 0.8), transparent 60%),
     radial-gradient(100% 60% at 100% 30%, oklch(0.92 0.05 230 / 0.8), transparent 60%),
     radial-gradient(90% 50% at 50% 100%, oklch(0.94 0.04 200), transparent 70%),

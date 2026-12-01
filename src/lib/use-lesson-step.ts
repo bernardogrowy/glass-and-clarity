@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useHydrated } from "@/hooks/use-hydrated";
+import { useAccess } from "@/lib/access";
 import { advanceStep, getActiveSession, startLesson, useLessonStore } from "@/lib/lesson-store";
 import { getLesson, type Lesson, type LessonStep, type StepKind } from "@/lib/lessons";
 import { isLessonLocked, useTrailStore } from "@/lib/trail-store";
@@ -15,18 +16,26 @@ export const STEP_ROUTES = {
 } as const satisfies Record<StepKind, string>;
 
 /**
- * Lição de curso extra ainda bloqueada (abriram a URL direto, sem as atividades mínimas da trilha):
- * manda pra tela de cursos, que mostra quanto falta. Devolve `true` enquanto estiver bloqueada, e
- * quem chama não pode iniciar nem concluir a lição.
+ * Lição que a pessoa não pode abrir (mesmo digitando a URL): unidade Premium sem assinatura vai para
+ * `/premium`; curso extra ainda sem as atividades mínimas da trilha vai para `/cursos`, que mostra
+ * quanto falta. Devolve `true` enquanto estiver bloqueada, e quem chama não pode iniciar nem
+ * concluir a lição.
  */
-export function useCourseLock(lessonId: string): boolean {
+export function useLessonLock(lessonId: string): boolean {
   const navigate = useNavigate();
+  const hydrated = useHydrated();
   const trail = useTrailStore();
-  const locked = isLessonLocked(trail, lessonId);
+  const premium = useAccess().isLessonLocked(lessonId);
+  const course = isLessonLocked(trail, lessonId);
   useEffect(() => {
-    if (locked) navigate({ to: "/cursos", replace: true });
-  }, [locked, navigate]);
-  return locked;
+    // O plano só é conhecido depois de hidratar: não manda quem assina para a tela de planos.
+    if (premium) {
+      if (hydrated) navigate({ to: "/premium", replace: true });
+    } else if (course) {
+      navigate({ to: "/cursos", replace: true });
+    }
+  }, [premium, course, hydrated, navigate]);
+  return premium || course;
 }
 
 export type StepContext<K extends StepKind> = {
@@ -48,7 +57,7 @@ export function useLessonStep<K extends StepKind>(
   const navigate = useNavigate();
   const hydrated = useHydrated();
   const store = useLessonStore();
-  const locked = useCourseLock(lessonId);
+  const locked = useLessonLock(lessonId);
 
   const lesson = getLesson(lessonId);
   const session = getActiveSession(store, lessonId);

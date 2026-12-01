@@ -52,9 +52,20 @@ describe("prova de saída do nível", () => {
     expect(other.map((q) => q.id)).not.toEqual(a.map((q) => q.id));
   });
 
-  it("mistura perguntas de conversa e de significado", () => {
+  it("mistura perguntas de conversa e de completar a frase", () => {
     const kinds = new Set(buildLevelExitTest("A2", daySeed(DAY)).map((q) => q.kind));
-    expect(kinds).toEqual(new Set(["dialogo", "significado"]));
+    expect(kinds).toEqual(new Set(["dialogo", "lacuna"]));
+  });
+
+  it("todas as opções e frases das perguntas estão em inglês (sem acentos do português)", () => {
+    for (const level of ["A1", "A2", "B1", "B2", "C1"]) {
+      for (const q of buildLevelExitTest(level, daySeed(DAY))) {
+        const text = [q.prompt, q.sentence?.before, q.sentence?.after, ...q.options].join(" ");
+        expect(text, `${level} ${q.id}`).not.toMatch(/[ãõçáéíóúâêô]/i);
+        expect(q.options.length).toBeGreaterThanOrEqual(2);
+        expect(q.correct).toBeGreaterThanOrEqual(0);
+      }
+    }
   });
 });
 

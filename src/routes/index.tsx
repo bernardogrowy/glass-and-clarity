@@ -14,8 +14,12 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { ActivityWeek } from "@/components/ActivityWeek";
+import { useDailyTasks } from "@/lib/daily-tasks";
+import { ImmersionHistoryLink } from "@/components/ImmersionHistoryLink";
 import { MascotAvatar } from "@/components/MascotAvatar";
 import { MentorCard } from "@/components/MentorCard";
+import { PremiumBadge } from "@/components/premium/PremiumUi";
+import { useAccess } from "@/lib/access";
 import { unreadCount, useInbox } from "@/lib/notifications-store";
 import { getDueCards, getMasteryBuckets, useFlashcardsStore } from "@/lib/flashcards-store";
 import { getReviewDue } from "@/lib/review-session";
@@ -93,7 +97,11 @@ function Index() {
   const profile = useProfileStore();
   // Atalho "Palavras de hoje" = atividade atual da trilha (mesma lição, mesmo progresso).
   // Com a trilha toda concluída, volta pra lição avulsa.
-  const unreadNotifications = unreadCount(useInbox().items);
+  // O sino junta as atividades do dia ainda por fazer e os avisos não lidos. O lembrete de imersão
+  // fica de fora da conta: a atividade "Imersão do dia" já o representa.
+  const { pending: pendingTasks } = useDailyTasks();
+  const unreadNotices = unreadCount(useInbox().items.filter((i) => i.kind !== "imersao"));
+  const bellCount = pendingTasks + unreadNotices;
   const trailCurrent = getCurrent(trail, profile.level);
   const dailyLesson = getLesson(trailCurrent?.activity.lessonId ?? DAILY_LESSON_ID);
   const activeSession = dailyLesson ? getActiveSession(lessons, dailyLesson.id) : null;
@@ -106,6 +114,8 @@ function Index() {
   const reviewDue = getReviewDue(useReviewStore(), Date.now()).length;
   const onboarding = useOnboardingStore();
   const navigate = useNavigate();
+  const access = useAccess();
+  const dailyLocked = !!dailyLesson && access.isLessonLocked(dailyLesson.id);
 
   useEffect(() => {
     // Não existe pular: enquanto o questionário não foi respondido, a Home leva para ele.
@@ -141,14 +151,14 @@ function Index() {
           <Link
             to="/notificacoes"
             aria-label={
-              unreadNotifications > 0
-                ? `Notificações, ${unreadNotifications} não lida${unreadNotifications === 1 ? "" : "s"}`
+              bellCount > 0
+                ? `Notificações, ${bellCount} pendente${bellCount === 1 ? "" : "s"}`
                 : "Notificações"
             }
             className="glass press relative grid h-11 w-11 place-items-center rounded-full text-foreground"
           >
             <Bell className="h-5 w-5" />
-            {unreadNotifications > 0 && (
+            {bellCount > 0 && (
               <span className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-white" />
             )}
           </Link>
@@ -169,26 +179,7 @@ function Index() {
 
       <ActivityWeek practicedDates={getActiveDates(streak)} />
 
-      <article className="surface mt-8 rounded-3xl p-6">
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span className="rounded-full bg-butter px-3 py-1 font-medium text-foreground">
-            Missão do dia
-          </span>
-          <span>10 min · {profile.level}</span>
-        </div>
-        <h2 className="mt-5 font-display text-3xl leading-snug">
-          Contar como foi seu fim de semana
-        </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Passado simples, conectores e 6 palavras novas para reutilizar.
-        </p>
-        <Link
-          to="/pratica"
-          className="glass-dark press mt-6 flex h-14 items-center justify-center gap-2 rounded-full font-medium"
-        >
-          Começar conversa <ArrowRight className="h-4 w-4" />
-        </Link>
-      </article>
+      <ImmersionHistoryLink />
 
       <div className="mt-10 mb-4 flex items-center justify-between">
         <h3 className="text-sm font-medium text-muted-foreground">Vocabulário</h3>
@@ -199,12 +190,15 @@ function Index() {
       <div className="grid grid-cols-2 gap-3">
         {dailyLesson && (
           <Link
-            to="/licao/$id"
+            to={dailyLocked ? "/premium" : "/licao/$id"}
             params={{ id: dailyLesson.id }}
             className="surface press rounded-3xl p-4"
           >
-            <div className="grid h-10 w-10 place-items-center rounded-2xl bg-mint">
-              <Layers className="h-5 w-5" />
+            <div className="flex items-start justify-between gap-2">
+              <div className="grid h-10 w-10 place-items-center rounded-2xl bg-mint">
+                <Layers className="h-5 w-5" />
+              </div>
+              {dailyLocked && <PremiumBadge />}
             </div>
             <p className="mt-6 font-display text-lg leading-snug">Palavras de hoje</p>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -265,7 +259,10 @@ function Index() {
         </Link>
       )}
 
-      <h3 className="mt-10 mb-4 text-sm font-medium text-muted-foreground">Situações reais</h3>
+      <div className="mt-10 mb-4 flex items-center justify-between">
+        <h3 className="text-sm font-medium text-muted-foreground">Situações reais</h3>
+        {access.isFeatureLocked("pratica") && <PremiumBadge />}
+      </div>
       <div className="grid grid-cols-2 gap-3">
         {situations.map(({ icon: Icon, title, time, tone }) => (
           <Link to="/pratica" key={title} className="surface press rounded-3xl p-4">

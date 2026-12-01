@@ -1,6 +1,7 @@
 import type { CloudBinding } from "./cloud-sync";
 import { chatCloudBinding } from "./chat-store";
 import { flashcardsCloudBinding } from "./flashcards-store";
+import { immersionCloudBinding } from "./immersion-store";
 import { lessonCloudBinding } from "./lesson-store";
 import { onboardingCloudBinding } from "./onboarding-store";
 import { profileCloudBinding } from "./profile-store";
@@ -26,4 +27,5 @@ export const CLOUD_BINDINGS: CloudBinding<any>[] = [
   chatCloudBinding,
   studyPlanCloudBinding,
   reviewCloudBinding,
+  immersionCloudBinding,
 ];

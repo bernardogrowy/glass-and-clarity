@@ -18,7 +18,7 @@ import {
   getTrackActivities,
   getTrackLevel,
   getVisibleSections,
-  isReviewSection,
+  isBelowTrack,
 } from "@/lib/trail";
 import { getLesson } from "@/lib/lessons";
 import { routeTree } from "@/routeTree.gen";
@@ -297,17 +297,19 @@ describe("nível do perfil na trilha", () => {
     expect(getTrackLevel("C2")).toBe("C1");
   });
 
-  it("mostra as seções do nível da pessoa e as anteriores, nunca as de nível acima", () => {
-    expect(getVisibleSections("A1").map((s) => s.level)).toEqual(["A1"]);
-    expect(getVisibleSections("A2").map((s) => s.level)).toEqual(["A1", "A2"]);
-    expect(getVisibleSections("B1").map((s) => s.level)).toEqual(["A1", "A2", "B1"]);
-    expect(getVisibleSections("C2")).toHaveLength(SECTIONS.length);
+  it("mostra só as seções do nível da pessoa, nunca as de nível abaixo ou acima", () => {
+    for (const level of ["A1", "A2", "B1", "B2", "C1"]) {
+      expect([...new Set(getVisibleSections(level).map((s) => s.level))]).toEqual([level]);
+    }
+    // C2 sem conteúdo próprio: segue o C1.
+    expect(getVisibleSections("C2").map((s) => s.level)).toContain("C1");
+    expect(getVisibleSections("C2").map((s) => s.level)).not.toContain("B2");
   });
 
-  it("seções de nível abaixo do que a pessoa segue são de revisão e saem da trilha em ordem", () => {
+  it("níveis abaixo do que a pessoa segue saem da trilha em ordem", () => {
     const a1 = SECTIONS.find((s) => s.level === "A1")!;
-    expect(isReviewSection(a1, "A1")).toBe(false);
-    expect(isReviewSection(a1, "B1")).toBe(true);
+    expect(isBelowTrack(a1, "A1")).toBe(false);
+    expect(isBelowTrack(a1, "B1")).toBe(true);
     const b1Units = SECTIONS.find((s) => s.level === "B1")!.units.map((u) => u.id);
     expect([...new Set(getTrackActivities("B1").map((a) => a.unitId))]).toEqual(b1Units);
   });
@@ -320,13 +322,13 @@ describe("nível do perfil na trilha", () => {
     expect(store.getUnitStatus(state, UNITS[1]!)).toBe("bloqueada");
   });
 
-  it("com o nível, a trilha começa no nível dela e as seções abaixo ficam abertas pra revisão", async () => {
+  it("com o nível, a trilha começa no nível dela e os níveis abaixo não travam", async () => {
     const store = await import("@/lib/trail-store");
     const state = store.trailCloudBinding.get();
     const b1 = SECTIONS.find((s) => s.level === "B1")!;
 
     expect(store.getCurrent(state, "B1")?.activity.id).toBe(b1.units[0]!.activities[0]!.id);
-    // A1 e A2 abertos (revisão), mesmo sem nada concluído.
+    // A1 não trava nada, mesmo sem nada concluído.
     expect(store.getUnitStatus(state, UNITS[0]!, "B1")).toBe("atual");
     expect(store.getActivityStatus(state, ACTIVITIES[1]!, "B1")).toBe("atual");
     // No B1 a liberação continua linear.
@@ -339,9 +341,10 @@ describe("nível do perfil na trilha", () => {
     const a1 = SECTIONS.find((s) => s.level === "A1")!;
     const lastA1 = a1.units.at(-1)!;
     expect(store.getAdjacentUnit(lastA1, 1)?.code).toBe("A2.1");
-    // Quem é A1 não enxerga o A2.
+    // Quem é A1 não enxerga o A2, e quem é A2 não volta para o A1.
     expect(store.getAdjacentUnit(lastA1, 1, "A1")).toBeUndefined();
-    expect(store.getAdjacentUnit(lastA1, 1, "A2")?.code).toBe("A2.1");
+    const firstA2 = SECTIONS.find((s) => s.level === "A2")!.units[0]!;
+    expect(store.getAdjacentUnit(firstA2, -1, "A2")).toBeUndefined();
   });
 
   it("indica o próximo nível com conteúdo", () => {

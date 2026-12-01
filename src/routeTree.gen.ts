@@ -12,14 +12,18 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BaralhosRouteImport } from './routes/baralhos'
 import { Route as CursosRouteImport } from './routes/cursos'
+import { Route as ImersaoRouteImport } from './routes/imersao'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as NotificacoesRouteImport } from './routes/notificacoes'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as PalavraRouteImport } from './routes/palavra'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as PlanoRouteImport } from './routes/plano'
 import { Route as PraticaRouteImport } from './routes/pratica'
+import { Route as PremiumRouteImport } from './routes/premium'
 import { Route as ProgressoRouteImport } from './routes/progresso'
 import { Route as RevisaoRouteImport } from './routes/revisao'
+import { Route as SessoesRouteImport } from './routes/sessoes'
 import { Route as StreakRouteImport } from './routes/streak'
 import { Route as TesteDeNivelRouteImport } from './routes/teste-de-nivel'
 import { Route as TrilhaRouteImport } from './routes/trilha'
@@ -48,6 +52,11 @@ const CursosRoute = CursosRouteImport.update({
   path: '/cursos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ImersaoRoute = ImersaoRouteImport.update({
+  id: '/imersao',
+  path: '/imersao',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -61,6 +70,11 @@ const NotificacoesRoute = NotificacoesRouteImport.update({
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PalavraRoute = PalavraRouteImport.update({
+  id: '/palavra',
+  path: '/palavra',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PerfilRoute = PerfilRouteImport.update({
@@ -78,6 +92,11 @@ const PraticaRoute = PraticaRouteImport.update({
   path: '/pratica',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PremiumRoute = PremiumRouteImport.update({
+  id: '/premium',
+  path: '/premium',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProgressoRoute = ProgressoRouteImport.update({
   id: '/progresso',
   path: '/progresso',
@@ -86,6 +105,11 @@ const ProgressoRoute = ProgressoRouteImport.update({
 const RevisaoRoute = RevisaoRouteImport.update({
   id: '/revisao',
   path: '/revisao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SessoesRoute = SessoesRouteImport.update({
+  id: '/sessoes',
+  path: '/sessoes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StreakRoute = StreakRouteImport.update({
@@ -153,14 +177,18 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/baralhos': typeof BaralhosRoute
   '/cursos': typeof CursosRoute
+  '/imersao': typeof ImersaoRoute
   '/login': typeof LoginRoute
   '/notificacoes': typeof NotificacoesRoute
   '/onboarding': typeof OnboardingRoute
+  '/palavra': typeof PalavraRoute
   '/perfil': typeof PerfilRoute
   '/plano': typeof PlanoRoute
   '/pratica': typeof PraticaRoute
+  '/premium': typeof PremiumRoute
   '/progresso': typeof ProgressoRoute
   '/revisao': typeof RevisaoRoute
+  '/sessoes': typeof SessoesRoute
   '/streak': typeof StreakRoute
   '/teste-de-nivel': typeof TesteDeNivelRoute
   '/trilha': typeof TrilhaRoute
@@ -178,14 +206,18 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/baralhos': typeof BaralhosRoute
   '/cursos': typeof CursosRoute
+  '/imersao': typeof ImersaoRoute
   '/login': typeof LoginRoute
   '/notificacoes': typeof NotificacoesRoute
   '/onboarding': typeof OnboardingRoute
+  '/palavra': typeof PalavraRoute
   '/perfil': typeof PerfilRoute
   '/plano': typeof PlanoRoute
   '/pratica': typeof PraticaRoute
+  '/premium': typeof PremiumRoute
   '/progresso': typeof ProgressoRoute
   '/revisao': typeof RevisaoRoute
+  '/sessoes': typeof SessoesRoute
   '/streak': typeof StreakRoute
   '/teste-de-nivel': typeof TesteDeNivelRoute
   '/trilha': typeof TrilhaRoute
@@ -204,14 +236,18 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/baralhos': typeof BaralhosRoute
   '/cursos': typeof CursosRoute
+  '/imersao': typeof ImersaoRoute
   '/login': typeof LoginRoute
   '/notificacoes': typeof NotificacoesRoute
   '/onboarding': typeof OnboardingRoute
+  '/palavra': typeof PalavraRoute
   '/perfil': typeof PerfilRoute
   '/plano': typeof PlanoRoute
   '/pratica': typeof PraticaRoute
+  '/premium': typeof PremiumRoute
   '/progresso': typeof ProgressoRoute
   '/revisao': typeof RevisaoRoute
+  '/sessoes': typeof SessoesRoute
   '/streak': typeof StreakRoute
   '/teste-de-nivel': typeof TesteDeNivelRoute
   '/trilha': typeof TrilhaRoute
@@ -231,14 +267,18 @@ export interface FileRouteTypes {
     | '/'
     | '/baralhos'
     | '/cursos'
+    | '/imersao'
     | '/login'
     | '/notificacoes'
     | '/onboarding'
+    | '/palavra'
     | '/perfil'
     | '/plano'
     | '/pratica'
+    | '/premium'
     | '/progresso'
     | '/revisao'
+    | '/sessoes'
     | '/streak'
     | '/teste-de-nivel'
     | '/trilha'
@@ -256,14 +296,18 @@ export interface FileRouteTypes {
     | '/'
     | '/baralhos'
     | '/cursos'
+    | '/imersao'
     | '/login'
     | '/notificacoes'
     | '/onboarding'
+    | '/palavra'
     | '/perfil'
     | '/plano'
     | '/pratica'
+    | '/premium'
     | '/progresso'
     | '/revisao'
+    | '/sessoes'
     | '/streak'
     | '/teste-de-nivel'
     | '/trilha'
@@ -281,14 +325,18 @@ export interface FileRouteTypes {
     | '/'
     | '/baralhos'
     | '/cursos'
+    | '/imersao'
     | '/login'
     | '/notificacoes'
     | '/onboarding'
+    | '/palavra'
     | '/perfil'
     | '/plano'
     | '/pratica'
+    | '/premium'
     | '/progresso'
     | '/revisao'
+    | '/sessoes'
     | '/streak'
     | '/teste-de-nivel'
     | '/trilha'
@@ -307,14 +355,18 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BaralhosRoute: typeof BaralhosRoute
   CursosRoute: typeof CursosRoute
+  ImersaoRoute: typeof ImersaoRoute
   LoginRoute: typeof LoginRoute
   NotificacoesRoute: typeof NotificacoesRoute
   OnboardingRoute: typeof OnboardingRoute
+  PalavraRoute: typeof PalavraRoute
   PerfilRoute: typeof PerfilRoute
   PlanoRoute: typeof PlanoRoute
   PraticaRoute: typeof PraticaRoute
+  PremiumRoute: typeof PremiumRoute
   ProgressoRoute: typeof ProgressoRoute
   RevisaoRoute: typeof RevisaoRoute
+  SessoesRoute: typeof SessoesRoute
   StreakRoute: typeof StreakRoute
   TesteDeNivelRoute: typeof TesteDeNivelRoute
   TrilhaRoute: typeof TrilhaRoute
@@ -352,6 +404,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CursosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/imersao': {
+      id: '/imersao'
+      path: '/imersao'
+      fullPath: '/imersao'
+      preLoaderRoute: typeof ImersaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -371,6 +430,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/palavra': {
+      id: '/palavra'
+      path: '/palavra'
+      fullPath: '/palavra'
+      preLoaderRoute: typeof PalavraRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/perfil': {
@@ -394,6 +460,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PraticaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/premium': {
+      id: '/premium'
+      path: '/premium'
+      fullPath: '/premium'
+      preLoaderRoute: typeof PremiumRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/progresso': {
       id: '/progresso'
       path: '/progresso'
@@ -406,6 +479,13 @@ declare module '@tanstack/react-router' {
       path: '/revisao'
       fullPath: '/revisao'
       preLoaderRoute: typeof RevisaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sessoes': {
+      id: '/sessoes'
+      path: '/sessoes'
+      fullPath: '/sessoes'
+      preLoaderRoute: typeof SessoesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/streak': {
@@ -499,14 +579,18 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BaralhosRoute: BaralhosRoute,
   CursosRoute: CursosRoute,
+  ImersaoRoute: ImersaoRoute,
   LoginRoute: LoginRoute,
   NotificacoesRoute: NotificacoesRoute,
   OnboardingRoute: OnboardingRoute,
+  PalavraRoute: PalavraRoute,
   PerfilRoute: PerfilRoute,
   PlanoRoute: PlanoRoute,
   PraticaRoute: PraticaRoute,
+  PremiumRoute: PremiumRoute,
   ProgressoRoute: ProgressoRoute,
   RevisaoRoute: RevisaoRoute,
+  SessoesRoute: SessoesRoute,
   StreakRoute: StreakRoute,
   TesteDeNivelRoute: TesteDeNivelRoute,
   TrilhaRoute: TrilhaRoute,

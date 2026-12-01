@@ -2,6 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bell, CalendarClock, ChevronLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { DailyTasks } from "@/components/DailyTasks";
+import { ImmersionPlanCard } from "@/components/ImmersionPlanCard";
+import { useDailyTasks } from "@/lib/daily-tasks";
+import { ImmersionReminderCard } from "@/components/ImmersionReminderCard";
 import { MissedBlockSheet, type MissedTarget } from "@/components/MissedBlockSheet";
 import { StartFocusButton } from "@/components/MentorCard";
 import {
@@ -57,14 +61,22 @@ function dayLabel(ms: number, now: Date) {
 function Notificacoes() {
   const inbox = useInbox();
   const plan = useStudyPlan();
+  const { pending } = useDailyTasks();
   const [now, setNow] = useState<Date | null>(null);
   const [target, setTarget] = useState<MissedTarget | null>(null);
 
   useEffect(() => setNow(new Date()), []);
+  // O lembrete de imersão já aparece como a atividade "Imersão do dia": abrir a central o lê.
+  useEffect(() => {
+    for (const item of inbox.items) {
+      if (item.kind === "imersao" && !item.read) markRead(item.id);
+    }
+  }, [inbox.items]);
   if (!now) return <AppShell hideTabs>{null}</AppShell>;
 
-  const items = [...inbox.items].sort((a, b) => b.at - a.at);
+  const items = inbox.items.filter((i) => i.kind !== "imersao").sort((a, b) => b.at - a.at);
   const unread = unreadCount(items);
+  const total = pending + unread;
   const groups: { label: string; items: InboxItem[] }[] = [];
   for (const item of items) {
     const label = dayLabel(item.at, now);
@@ -99,24 +111,11 @@ function Notificacoes() {
 
       <h1 className="mt-6 font-display text-4xl leading-[1.05]">Notificações</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        {unread > 0
-          ? `${unread} nova${unread === 1 ? "" : "s"} do seu mentor`
-          : "Tudo em dia com o seu mentor"}
+        {total > 0 ? `${total} pendente${total === 1 ? "" : "s"}` : "Tudo em dia"}
       </p>
 
-      {items.length === 0 && (
-        <div className="surface mt-8 rounded-3xl p-6 text-center">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-butter">
-            <Bell className="h-5 w-5" />
-          </span>
-          <p className="mt-4 font-display text-xl">Nenhum aviso por enquanto</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {plan.signed
-              ? "Quando um bloco do seu plano estiver chegando, eu aviso por aqui."
-              : "Assine seu contrato de estudo e eu aviso por aqui."}
-          </p>
-        </div>
-      )}
+      <DailyTasks />
+      <ImmersionPlanCard />
 
       {groups.map((group) => (
         <section key={group.label} className="mt-7">
@@ -193,9 +192,11 @@ function Notificacoes() {
         </section>
       ))}
 
+      <ImmersionReminderCard />
+
       <Link
         to="/plano"
-        className="glass-dark press fixed bottom-8 left-1/2 z-40 flex h-14 -translate-x-1/2 items-center rounded-full px-6 text-[15px] font-medium shadow-xl"
+        className="glass-dark press mt-6 flex h-14 items-center justify-center rounded-full px-6 text-center text-[15px] font-medium"
       >
         Ajustar meu plano de notificações
       </Link>

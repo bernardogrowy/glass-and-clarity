@@ -1,0 +1,18 @@
+name = "hi-billing"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[observability]
+enabled = true
+
+# Valores públicos. Os segredos entram com `wrangler secret put` (ver README.md).
+[vars]
+APP_URL = "https://hi-project-aae87-2d1a9.web.app"
+ALLOWED_ORIGINS = "https://hi-project-aae87-2d1a9.firebaseapp.com"
+FIREBASE_PROJECT_ID = "hi-project-aae87"
+# IDs dos preços criados no painel do Stripe (começam com "price_").
+STRIPE_PRICE_MONTH = ""
+STRIPE_PRICE_YEAR = ""
+# Teste grátis do plano anual. Mantenha igual a PRICING.trialDays no app.
+TRIAL_DAYS = "7"
+TRIAL_REQUIRES_CARD = "false"

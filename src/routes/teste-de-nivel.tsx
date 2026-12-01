@@ -66,7 +66,7 @@ function TesteDeNivel() {
     const result = scoreLevelExitTest(phase.questions, answers);
     const at = Date.now();
     finishLevelExit(level, result.accuracy, result.passed, at);
-    // Passou: o nível de cima vira o nível do perfil na hora (o de baixo fica aberto para revisão).
+    // Passou: o nível de cima vira o nível do perfil na hora.
     const to = getNextLevelWithContent(level);
     if (result.passed && to) updateProfile({ ...profile, level: to as Level });
     setPhase({ kind: "result", result, from: level, to: to ?? level });
@@ -89,8 +89,8 @@ function TesteDeNivel() {
           <h1 className="mt-2 font-display text-3xl leading-tight">Você já domina o {level}?</h1>
           <p className="mt-3 text-sm text-muted-foreground">
             São {EXIT_TEST_QUESTIONS} perguntas com o conteúdo das unidades do {level}. Acertando{" "}
-            {EXIT_TEST_PASS_ACCURACY}% ou mais, você segue direto para o {nextLevel}, e o {level}{" "}
-            continua aberto para revisão.
+            {EXIT_TEST_PASS_ACCURACY}% ou mais, você segue direto para o {nextLevel}. Para rever o{" "}
+            {level} depois, é só mudar o nível no perfil.
           </p>
           <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
             <li>Só uma tentativa por dia, e ela conta assim que você começa.</li>
@@ -119,7 +119,6 @@ function TesteDeNivel() {
           question={phase.questions[phase.answers.length]!}
           index={phase.answers.length}
           total={phase.questions.length}
-          level={level}
           selected={selected}
           onSelect={setSelected}
           onConfirm={confirm}
@@ -135,7 +134,6 @@ function Question({
   question,
   index,
   total,
-  level,
   selected,
   onSelect,
   onConfirm,
@@ -143,13 +141,10 @@ function Question({
   question: ExitQuestion;
   index: number;
   total: number;
-  level: string;
   selected: number | null;
   onSelect: (i: number) => void;
   onConfirm: () => void;
 }) {
-  // Nos níveis iniciais, mostra a tradução da fala da Hi como apoio.
-  const showHint = level === "A1" || level === "A2";
   return (
     <div className="mt-5">
       <p className="text-xs font-medium text-muted-foreground">
@@ -164,16 +159,16 @@ function Question({
 
       <div className="surface mt-5 rounded-3xl p-5">
         <p className="text-sm text-muted-foreground">{question.instruction}</p>
-        <p className="mt-2 font-display text-2xl leading-snug">{question.prompt}</p>
-        {showHint && question.promptPt && (
-          <p className="mt-1 text-sm text-muted-foreground">{question.promptPt}</p>
+        {question.prompt && (
+          <p className="mt-2 font-display text-2xl leading-snug">{question.prompt}</p>
         )}
         {question.sentence && (
           <p className="mt-3 text-lg leading-snug">
             {question.sentence.before}{" "}
             <span className="inline-block min-w-16 border-b-2 border-foreground/40 text-center">
               &nbsp;
-            </span>{" "}
+            </span>
+            {/^[.,!?;:]/.test(question.sentence.after) ? "" : " "}
             {question.sentence.after}
           </p>
         )}
@@ -230,7 +225,7 @@ function Result({ result, from, to }: { result: ExitResult; from: string; to: st
         <>
           <p className="mt-3 font-display text-2xl leading-snug">Você avançou para o {to}!</p>
           <p className="mt-2 text-sm text-muted-foreground">
-            O {from} continua aberto para revisão quando quiser.
+            Para rever o {from}, é só mudar o nível no perfil.
           </p>
         </>
       ) : (

@@ -15,13 +15,14 @@ import {
  * Notificações inteligentes: nascem do contrato de estudo, não de um relógio genérico.
  *  - "lembrete": pouco antes do bloco ("Sua missão começa em 10 min"), citando o objetivo;
  *  - "pergunta": se o bloco não aconteceu, uma pergunta sobre o plano — nunca culpa nem sequência.
+ * O lembrete diário de imersão ("imersao") é calculado em `immersion-reminder.ts`.
  * `computeDueNotifications` é pura (recebe `now`); o envio de fato fica em `deliver`.
  */
 
 export type DueNotification = {
   /** Chave única (tipo + dia + bloco) para nunca avisar duas vezes. É também o id na caixa de entrada. */
   id: string;
-  kind: "lembrete" | "pergunta";
+  kind: "lembrete" | "pergunta" | "imersao";
   title: string;
   body: string;
   at: number;
@@ -33,6 +34,8 @@ export type DueNotification = {
   focus: Competency | null;
   /** Vale também como notificação do sistema? (avisos antigos entram só na caixa de entrada.) */
   push: boolean;
+  /** Tela aberta ao tocar na notificação do sistema (padrão: a central de notificações). */
+  url?: string;
 };
 
 /** Janela em que um lembrete ainda faz sentido depois do horário (ex.: o app foi aberto atrasado). */
@@ -158,7 +161,7 @@ export async function deliver(notification: DueNotification): Promise<boolean> {
     body: notification.body,
     tag: notification.id,
     icon: "/favicon.ico",
-    data: { url: "/notificacoes" },
+    data: { url: notification.url ?? "/notificacoes" },
   };
   try {
     const registration = await navigator.serviceWorker?.getRegistration();

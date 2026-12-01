@@ -192,7 +192,12 @@ export const PLACEMENT_BANK: PlacementQuestion[] = [
     level: "C1",
     instruction: "Escolha o significado da expressão.",
     prompt: "What does “off the top of my head” mean?",
-    options: ["sem checar, de improviso", "com muita raiva", "muito rápido", "em cima da mesa"],
+    options: [
+      "without checking, from memory",
+      "while feeling very angry",
+      "extremely quickly",
+      "on top of the desk",
+    ],
     correct: 0,
   },
   {

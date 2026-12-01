@@ -1,7 +1,8 @@
 import { getLesson } from "@/lib/lessons";
 import {
+  canMakeLacunaQuestion,
   makeDialogoQuestion,
-  makeSignificadoQuestion,
+  makeLacunaQuestion,
   rng,
   roundRobin,
   shuffled,
@@ -18,7 +19,7 @@ import { CHECKPOINT_PASS_ACCURACY, SECTIONS, type Unit } from "@/lib/trail";
  */
 
 export const EXIT_TEST_QUESTIONS = 10;
-/** Quantas das perguntas são de "usar numa conversa" (o resto é de significado). */
+/** Quantas das perguntas são de "usar numa conversa" (o resto é de completar a frase). */
 const DIALOGO_COUNT = 6;
 /** Mesma régua do checkpoint de unidade. */
 export const EXIT_TEST_PASS_ACCURACY = CHECKPOINT_PASS_ACCURACY;
@@ -65,17 +66,19 @@ export function buildLevelExitTest(level: string, seed: number): ExitQuestion[] 
   const usedWords = new Set(dialogos.map((q) => q.wordId));
   const wordByUnit = units.map((unit) =>
     shuffled(
-      allWords.filter((w) => w.unit.id === unit.id && !usedWords.has(w.word.id)),
+      allWords.filter(
+        (w) => w.unit.id === unit.id && !usedWords.has(w.word.id) && canMakeLacunaQuestion(w.word),
+      ),
       random,
     ),
   );
   const poolWords = allWords.map((w) => w.word);
-  const significados = roundRobin(wordByUnit, EXIT_TEST_QUESTIONS - dialogos.length).map(
-    ({ unit, word }) => makeSignificadoQuestion(unit, word, poolWords, random),
+  const lacunas = roundRobin(wordByUnit, EXIT_TEST_QUESTIONS - dialogos.length).map(
+    ({ unit, word }) => makeLacunaQuestion(unit, word, poolWords, random),
   );
 
   // Mistura as duas famílias, mas sem perder a ordem aleatória dentro de cada uma.
-  return shuffled([...dialogos, ...significados], random);
+  return shuffled([...dialogos, ...lacunas], random);
 }
 
 export type ExitResult = {
