@@ -221,11 +221,10 @@ export function getDueCards(current: State, deckId: string, now = Date.now()) {
   return getDeckCards(current, deckId).filter((c) => c.dueAt <= now);
 }
 
+/** % de TODOS os cards que estão fortes (mesmo critério de getMasteryBuckets); null sem cards. */
 export function getVocabMasteryPct(current: State): number | null {
-  const reviewed = current.cards.filter((c) => c.reviewCount > 0);
-  if (reviewed.length === 0) return null;
-  const mastered = reviewed.filter((c) => c.intervalDays === current.settings.facilDays);
-  return Math.round((100 * mastered.length) / reviewed.length);
+  if (current.cards.length === 0) return null;
+  return Math.round((100 * getMasteryBuckets(current).forte) / current.cards.length);
 }
 
 /** Distribuição de domínio das palavras: fraco / médio / forte (pelo intervalo da última revisão). */

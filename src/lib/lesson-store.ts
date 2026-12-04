@@ -31,12 +31,14 @@ type State = {
   wordStages: Record<string, WordStage>;
   firstTryHits: number;
   firstTryTotal: number;
+  /** Última lição terminada (inclusive refeita): é o que marca a tarefa do dia nas metas. */
+  lastFinishedAt: number | null;
 };
 
 const STORAGE_KEY = "hi.lessons.v1";
 
 function emptyState(): State {
-  return { session: null, wordStages: {}, firstTryHits: 0, firstTryTotal: 0 };
+  return { session: null, wordStages: {}, firstTryHits: 0, firstTryTotal: 0, lastFinishedAt: null };
 }
 
 function normalize(parsed: Partial<State> | null | undefined): State {
@@ -45,6 +47,7 @@ function normalize(parsed: Partial<State> | null | undefined): State {
     wordStages: parsed?.wordStages ?? {},
     firstTryHits: parsed?.firstTryHits ?? 0,
     firstTryTotal: parsed?.firstTryTotal ?? 0,
+    lastFinishedAt: parsed?.lastFinishedAt ?? null,
   };
 }
 
@@ -172,7 +175,7 @@ export function finishLesson(): LessonSummary | null {
     streakGained: activity.isFirstToday,
     missedWordIds: session.missedWordIds,
   };
-  setState({ ...s, session: { ...session, summary } });
+  setState({ ...s, lastFinishedAt: Date.now(), session: { ...session, summary } });
   // Se a lição é uma atividade da trilha, ela passa a contar lá (e o atalho da Home avança junto).
   recordLessonResult(session.lessonId, summary.accuracy);
   return summary;
