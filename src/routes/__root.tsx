@@ -17,6 +17,7 @@ import { AuthGate } from "@/components/AuthGate";
 import { NotificationBanner } from "@/components/NotificationBanner";
 import { NotificationScheduler } from "@/components/NotificationScheduler";
 import { PremiumRouteGate } from "@/components/premium/PremiumRouteGate";
+import { SPLASH_HEAD_SCRIPT, SplashScreen } from "@/components/SplashScreen";
 
 function NotFoundComponent() {
   return (
@@ -120,8 +121,10 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     // translate="no": a tradução automática do navegador trocava textos do app (o menu virava uma
     // frase sem sentido) e traduziria o inglês das lições.
-    <html lang="pt-BR" translate="no">
+    // suppressHydrationWarning: o script da abertura pode pôr a classe hi-no-splash no <html>.
+    <html lang="pt-BR" translate="no" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_HEAD_SCRIPT }} />
         <HeadContent />
       </head>
       <body>
@@ -146,6 +149,7 @@ function RootComponent() {
         <NotificationScheduler />
         <NotificationBanner />
       </AuthGate>
+      <SplashScreen />
     </QueryClientProvider>
   );
 }

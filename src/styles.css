@@ -186,6 +186,155 @@
   100% { transform: scale(1); }
 }
 
+/* Abertura do app (SplashScreen.tsx): o mascote surge, ganha o rosto e a tela sobe. */
+.hi-no-splash .hi-splash {
+  display: none !important;
+}
+.hi-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--gradient-app);
+  cursor: pointer;
+  clip-path: inset(0 0 0 0 round 0);
+  animation: hi-splash-lift 650ms cubic-bezier(0.76, 0, 0.24, 1) 1650ms forwards;
+}
+.hi-splash.hi-splash-skip {
+  animation: hi-splash-lift 450ms cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+.hi-splash-mascot {
+  opacity: 0;
+  transform: scale(0.55);
+  animation: hi-splash-pop 550ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.hi-splash-stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: hi-splash-draw 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.hi-s1 {
+  animation-delay: 300ms;
+}
+.hi-s2 {
+  animation-delay: 400ms;
+}
+.hi-s3 {
+  animation-delay: 500ms;
+}
+.hi-s4 {
+  animation-delay: 680ms;
+}
+.hi-splash-star {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hi-splash-star 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 950ms forwards;
+}
+.hi-splash-ring {
+  border: 2px solid #4fd1c5;
+  opacity: 0;
+  animation: hi-splash-ring 800ms cubic-bezier(0.22, 1, 0.36, 1) 1000ms forwards;
+}
+.hi-splash-text {
+  opacity: 0;
+  transform: translateY(10px);
+  animation: hi-splash-rise 550ms cubic-bezier(0.22, 1, 0.36, 1) 700ms forwards;
+}
+.hi-splash-content {
+  animation: hi-splash-out 420ms ease-in 1650ms forwards;
+}
+.hi-splash-skip .hi-splash-content {
+  animation: hi-splash-out 300ms ease-in forwards;
+}
+
+@keyframes hi-splash-pop {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes hi-splash-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes hi-splash-star {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-90deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.35) rotate(10deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+@keyframes hi-splash-ring {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@keyframes hi-splash-rise {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes hi-splash-out {
+  to {
+    opacity: 0;
+    transform: scale(0.94) translateY(-6px);
+  }
+}
+@keyframes hi-splash-lift {
+  to {
+    clip-path: inset(0 0 100% 0 round 0 0 48px 48px);
+    visibility: hidden;
+  }
+}
+@keyframes hi-splash-fade {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hi-splash,
+  .hi-splash.hi-splash-skip {
+    animation: hi-splash-fade 400ms ease 500ms forwards;
+  }
+  .hi-splash-mascot,
+  .hi-splash-text {
+    transform: none;
+    animation: hi-splash-rise 250ms ease forwards;
+  }
+  .hi-splash-stroke {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .hi-splash-star {
+    opacity: 1;
+    animation: none;
+  }
+  .hi-splash-ring {
+    display: none;
+  }
+  .hi-splash-content {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .anim-node-bounce { animation: node-bounce 1.7s ease-in-out infinite; }
   .anim-node-ping { animation: node-ping 2s ease-out infinite; }
