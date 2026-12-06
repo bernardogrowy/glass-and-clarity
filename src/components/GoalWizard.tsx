@@ -5,14 +5,19 @@ import {
   COMPETENCY_INFO,
   COMPETENCY_LIST,
   createGoal,
-  previewSteps,
+  updateGoal,
   type Competency,
+  type Goal,
 } from "@/lib/progress-store";
 
 const TIME_OPTIONS = [5, 10, 15, 21, 30] as const;
 const TOTAL_STEPS = 6;
 
-function emptyForm() {
+function initialForm(goal?: Goal) {
+  if (goal) {
+    const { id: _id, steps: _steps, createdAt: _createdAt, ...data } = goal;
+    return { ...data, prazo: data.prazo.slice(0, 10) };
+  }
   return {
     objetivo: "",
     situacao: "",
@@ -27,17 +32,20 @@ function emptyForm() {
 export function GoalWizard({
   open,
   onOpenChange,
+  goal,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Com uma meta, o assistente abre preenchido e salva por cima dela. */
+  goal?: Goal;
 }) {
   const [step, setStep] = useState(0);
-  const [form, setForm] = useState(emptyForm());
+  const [form, setForm] = useState(() => initialForm(goal));
 
   const close = () => {
     onOpenChange(false);
     setStep(0);
-    setForm(emptyForm());
+    setForm(initialForm(goal));
   };
 
   const toggleCompetencia = (c: Competency) => {
@@ -50,21 +58,20 @@ export function GoalWizard({
   };
 
   const finish = () => {
-    createGoal(form);
-    toast.success("Meta criada");
+    if (goal) updateGoal(goal.id, form);
+    else createGoal(form);
+    toast.success(goal ? "Meta atualizada" : "Meta criada");
     close();
   };
 
   const canAdvance = [
     form.objetivo.trim().length > 0,
-    form.situacao.trim().length > 0,
+    !!goal || form.situacao.trim().length > 0,
     form.prazo.length > 0,
     form.frequenciaPorSemana > 0,
     form.competencias.length > 0,
     true,
   ][step];
-
-  const steps = previewSteps(form);
 
   return (
     <Sheet open={open} onOpenChange={(o) => (o ? onOpenChange(true) : close())}>
@@ -73,7 +80,9 @@ export function GoalWizard({
         className="flex max-h-[85vh] flex-col overflow-y-auto rounded-t-3xl border-none bg-background"
       >
         <SheetHeader>
-          <SheetTitle className="font-display text-2xl">Nova meta</SheetTitle>
+          <SheetTitle className="font-display text-2xl">
+            {goal ? "Editar meta" : "Nova meta"}
+          </SheetTitle>
         </SheetHeader>
 
         <div className="mt-2 flex-1">
@@ -199,16 +208,10 @@ export function GoalWizard({
                 1 = nada confiante · 5 = muito confiante
               </p>
 
-              <div className="surface mt-6 rounded-3xl p-4">
-                <p className="text-sm font-medium">O Hi vai sugerir essas etapas:</p>
-                <ul className="mt-3 space-y-2">
-                  {steps.map((s) => (
-                    <li key={s.id} className="text-sm text-muted-foreground">
-                      • {s.label}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <p className="surface mt-6 rounded-3xl p-4 text-sm text-muted-foreground">
+                Sua meta aparece na aba de evolução com as tarefas do dia. Elas se marcam sozinhas
+                quando você pratica no app.
+              </p>
             </div>
           )}
         </div>
@@ -235,7 +238,7 @@ export function GoalWizard({
               onClick={finish}
               className="glass-dark press h-12 flex-[2] rounded-2xl font-medium"
             >
-              Criar meta
+              {goal ? "Salvar" : "Criar meta"}
             </button>
           )}
         </div>

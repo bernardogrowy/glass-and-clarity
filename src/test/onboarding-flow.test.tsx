@@ -83,11 +83,11 @@ describe("onboarding: nivelamento e perguntas por nível", () => {
     passPlacement("C1");
 
     // Pergunta 3 (o nivelamento não conta como pergunta): motivos.
-    expect(screen.getByText("Pergunta 3 de 10")).toBeInTheDocument();
+    expect(screen.getByText("Pergunta 3 de 11")).toBeInTheDocument();
     fireEvent.click(screen.getByText("Trabalhar"));
     next();
 
-    expect(screen.getByText("Pergunta 4 de 10")).toBeInTheDocument();
+    expect(screen.getByText("Pergunta 4 de 11")).toBeInTheDocument();
     expect(screen.getByText("O que você gostaria de praticar?")).toBeInTheDocument();
     expect(screen.getByText("Falar sem roteiro, com naturalidade")).toBeInTheDocument();
     expect(screen.getByText("Conduzir reuniões")).toBeInTheDocument();
@@ -161,7 +161,7 @@ describe("onboarding: nivelamento e perguntas por nível", () => {
     const seen: string[] = [];
     const check = () => {
       expect(screen.queryByText(/pular/i)).not.toBeInTheDocument();
-      seen.push(screen.getByText(/Pergunta \d+ de 10|Nivelamento/).textContent ?? "");
+      seen.push(screen.getByText(/Pergunta \d+ de 11|Nivelamento/).textContent ?? "");
     };
     check(); // idioma
     next();
@@ -197,8 +197,8 @@ describe("onboarding: nivelamento e perguntas por nível", () => {
     passPlacement("B1");
     fireEvent.click(screen.getByText("Trabalhar"));
     next(); // motivos
-    // objetivo, dificuldades e assuntos: marca a primeira opção de cada
-    for (let i = 0; i < 3; i++) {
+    // objetivo, dificuldades, assuntos e formatos: marca a primeira opção de cada
+    for (let i = 0; i < 4; i++) {
       pickFirstOption();
       next();
     }

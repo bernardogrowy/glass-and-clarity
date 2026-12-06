@@ -308,6 +308,18 @@ export const ASSUNTO_LABELS: Record<Assunto, string> = {
 };
 export const ASSUNTO_LIST = Object.keys(ASSUNTO_LABELS) as Assunto[];
 
+/** O que a pessoa gosta de consumir: define o que aparece no registro diário de imersão. */
+export type FormatoImersao = "serie" | "podcast" | "video" | "musica" | "leitura";
+
+export const FORMATO_LABELS: Record<FormatoImersao, string> = {
+  serie: "Séries e filmes",
+  podcast: "Podcasts",
+  video: "Vídeos",
+  musica: "Música",
+  leitura: "Leitura",
+};
+export const FORMATO_LIST = Object.keys(FORMATO_LABELS) as FormatoImersao[];
+
 export type CorrecaoPref =
   | "tempo-real"
   | "no-final"
@@ -346,6 +358,8 @@ export type OnboardingAnswers = {
   primeiroObjetivo: PrimeiroObjetivo | null;
   dificuldades: Dificuldade[];
   assuntos: Assunto[];
+  /** Vazio em quem concluiu o questionário antes de esta pergunta existir. */
+  formatos: FormatoImersao[];
   situacaoReal: string;
   tempoDiario: TempoDiario;
   correcaoPref: CorrecaoPref | null;
@@ -369,6 +383,7 @@ export function emptyAnswers(): OnboardingAnswers {
     primeiroObjetivo: null,
     dificuldades: [],
     assuntos: [],
+    formatos: [],
     situacaoReal: "",
     tempoDiario: 10,
     correcaoPref: null,
@@ -459,6 +474,16 @@ function getServerSnapshot(): State {
 export function completeOnboarding(answers: OnboardingAnswers) {
   if (ensureState().completed) return;
   setState({ completed: true, answers });
+}
+
+/**
+ * Responde a pergunta de formatos para quem concluiu o questionário antes de ela existir. Vale uma
+ * vez só, como o resto do perfil.
+ */
+export function saveFormatos(formatos: FormatoImersao[]) {
+  const s = ensureState();
+  if (!s.completed || s.answers.formatos.length > 0 || formatos.length === 0) return;
+  setState({ ...s, answers: { ...s.answers, formatos } });
 }
 
 /** Ligação com o Firestore (users/{uid}/data/onboarding). Ver cloud-sync.ts. */

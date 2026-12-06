@@ -11,7 +11,7 @@ import { snoozeKey, type Snoozes } from "./study-plan-store";
 export type InboxItem = {
   /** Também é a chave de deduplicação: o mesmo aviso nunca entra duas vezes. */
   id: string;
-  kind: "lembrete" | "pergunta";
+  kind: "lembrete" | "pergunta" | "imersao";
   title: string;
   body: string;
   at: number;

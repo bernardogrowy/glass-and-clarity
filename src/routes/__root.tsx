@@ -16,6 +16,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthGate } from "@/components/AuthGate";
 import { NotificationBanner } from "@/components/NotificationBanner";
 import { NotificationScheduler } from "@/components/NotificationScheduler";
+import { PremiumRouteGate } from "@/components/premium/PremiumRouteGate";
 
 function NotFoundComponent() {
   return (
@@ -85,21 +86,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "google", content: "notranslate" },
       { title: "Hi" },
       { name: "description", content: "Hi — prática de conversação para a vida real" },
-      { name: "author", content: "Lovable" },
+      { name: "author", content: "Hi" },
       { property: "og:title", content: "Hi" },
       { property: "og:description", content: "Hi — prática de conversação para a vida real" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      // O "?v=2" força o navegador a largar o ícone antigo que ficou em cache.
+      { rel: "icon", href: "/favicon.ico?v=2", sizes: "48x48" },
+      { rel: "icon", href: "/favicon.svg?v=2", type: "image/svg+xml" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       {
         rel: "stylesheet",
@@ -115,7 +118,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    // translate="no": a tradução automática do navegador trocava textos do app (o menu virava uma
+    // frase sem sentido) e traduziria o inglês das lições.
+    <html lang="pt-BR" translate="no">
       <head>
         <HeadContent />
       </head>
@@ -135,7 +140,9 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <AuthGate>
-        <Outlet />
+        <PremiumRouteGate>
+          <Outlet />
+        </PremiumRouteGate>
         <NotificationScheduler />
         <NotificationBanner />
       </AuthGate>

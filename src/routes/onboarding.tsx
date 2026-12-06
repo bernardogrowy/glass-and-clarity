@@ -9,6 +9,8 @@ import {
   CORRECAO_LABELS,
   CORRECAO_LIST,
   DIFICULDADE_INFO,
+  FORMATO_LABELS,
+  FORMATO_LIST,
   MOTIVO_LABELS,
   MOTIVO_LIST,
   NIVEL_INFO,
@@ -26,6 +28,7 @@ import {
   type NivelOpcao,
   type OnboardingAnswers,
 } from "@/lib/onboarding-store";
+import { suggestPlan } from "@/lib/immersion-plan";
 import { createGoal } from "@/lib/progress-store";
 import { updateProfile, useProfileStore } from "@/lib/profile-store";
 
@@ -63,6 +66,7 @@ const STEPS = [
   "objetivo",
   "dificuldades",
   "assuntos",
+  "formatos",
   "situacao",
   "tempo",
   "correcao",
@@ -99,6 +103,12 @@ function headlineFor(id: StepId, copy: LevelCopy): Headline {
       return { eyebrow, title: copy.dificuldadeTitle, subtitle: multi };
     case "assuntos":
       return { eyebrow, title: copy.assuntoTitle, subtitle: multi };
+    case "formatos":
+      return {
+        eyebrow,
+        title: "O que você gosta de assistir, ouvir ou ler?",
+        subtitle: `${multi} É o que vai aparecer no seu registro diário.`,
+      };
     case "situacao":
       return {
         eyebrow,
@@ -215,6 +225,7 @@ function Onboarding() {
     objetivo: answers.primeiroObjetivo !== null,
     dificuldades: answers.dificuldades.length > 0,
     assuntos: answers.assuntos.length > 0,
+    formatos: answers.formatos.length > 0,
     situacao: answers.situacaoReal.trim().length > 0,
     tempo: true,
     correcao: answers.correcaoPref !== null,
@@ -387,6 +398,20 @@ function Onboarding() {
           </div>
         )}
 
+        {stepId === "formatos" && (
+          <div className="flex flex-wrap gap-2">
+            {FORMATO_LIST.map((f) => (
+              <Chip
+                key={f}
+                active={answers.formatos.includes(f)}
+                onClick={() => set("formatos", toggle(answers.formatos, f))}
+              >
+                {FORMATO_LABELS[f]}
+              </Chip>
+            ))}
+          </div>
+        )}
+
         {stepId === "situacao" && (
           <textarea
             autoFocus
@@ -488,6 +513,18 @@ function Onboarding() {
               <div>
                 <p className="text-xs text-muted-foreground">Rotina</p>
                 <p className="mt-0.5 font-medium">{answers.tempoDiario} min · 3x por semana</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Imersão</p>
+                <p className="mt-0.5 font-medium">
+                  {
+                    suggestPlan(
+                      answers,
+                      NIVEL_INFO[answers.nivel ?? "intermediario"].level,
+                      new Date(),
+                    ).reason
+                  }
+                </p>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Primeira missão sugerida</p>

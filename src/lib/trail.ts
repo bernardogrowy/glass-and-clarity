@@ -458,18 +458,22 @@ export function getTrackLevel(profileLevel: string): string {
   return (eligible.at(-1) ?? withContent[0])?.level ?? LEVEL_ORDER[0];
 }
 
-/** Seções mostradas: as do nível da pessoa e as anteriores. As de nível acima ficam escondidas. */
+/**
+ * Seções mostradas: só as do nível da pessoa. Níveis abaixo e acima ficam escondidos. Se o nível
+ * do perfil ainda não tem conteúdo, aparecem a trilha que ela segue e a do nível dela ("em breve").
+ */
 export function getVisibleSections(profileLevel: string): Section[] {
-  const limit = Math.max(levelRank(profileLevel), levelRank(getTrackLevel(profileLevel)));
-  return SECTIONS.filter((s) => levelRank(s.level) <= limit);
+  const from = levelRank(getTrackLevel(profileLevel));
+  const to = Math.max(levelRank(profileLevel), from);
+  return SECTIONS.filter((s) => levelRank(s.level) >= from && levelRank(s.level) <= to);
 }
 
 export function getVisibleUnits(profileLevel: string): Unit[] {
   return getVisibleSections(profileLevel).flatMap((s) => s.units);
 }
 
-/** Seção de nível abaixo do que a pessoa segue: fica aberta para revisão e não trava ninguém. */
-export function isReviewSection(section: Section, profileLevel: string): boolean {
+/** Seção de nível abaixo do que a pessoa segue: não aparece na trilha e não trava ninguém. */
+export function isBelowTrack(section: Section, profileLevel: string): boolean {
   return levelRank(section.level) < levelRank(getTrackLevel(profileLevel));
 }
 
@@ -483,9 +487,7 @@ export function getNextLevelWithContent(profileLevel: string): string | null {
   return next?.level ?? null;
 }
 
-/** Atividades que a pessoa percorre em ordem: as das seções do nível dela (sem as de revisão). */
+/** Atividades que a pessoa percorre em ordem: as das seções do nível dela. */
 export function getTrackActivities(profileLevel: string): Activity[] {
-  return getVisibleSections(profileLevel)
-    .filter((s) => !isReviewSection(s, profileLevel))
-    .flatMap((s) => s.units.flatMap((u) => u.activities));
+  return getVisibleUnits(profileLevel).flatMap((u) => u.activities);
 }

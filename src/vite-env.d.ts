@@ -16,6 +16,10 @@ interface ImportMetaEnv {
   readonly VITE_APPCHECK_DEBUG_TOKEN?: string;
   /** Modelo do Firebase AI Logic (padrão definido em src/lib/ai.ts). */
   readonly VITE_AI_MODEL?: string;
+  /** "on" ou "off" força o bloqueio Premium (padrão: ligado só no `vite dev`). */
+  readonly VITE_PAYWALL?: string;
+  /** Endereço do servidor de pagamento (`server/billing`). Vazio = pagamento indisponível. */
+  readonly VITE_BILLING_URL?: string;
 }
 
 interface ImportMeta {

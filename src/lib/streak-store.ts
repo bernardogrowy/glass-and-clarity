@@ -6,6 +6,8 @@ export type StreakState = {
   longest: number;
   lastActiveDate: string | null; // yyyy-mm-dd, local time
   activeDates: string[]; // every calendar day (yyyy-mm-dd) with at least one valid activity
+  /** Dias em que a única atividade foi registrar imersão: contam na sequência, não como estudo. */
+  immersionOnlyDates: string[];
 };
 
 const STORAGE_KEY = "hi.streak.v1";
@@ -13,10 +15,17 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_TRACKED_DAYS = 730; // ~2 years of history is plenty for the calendar view
 
 function emptyState(): StreakState {
-  return { current: 0, longest: 0, lastActiveDate: null, activeDates: [] };
+  return {
+    current: 0,
+    longest: 0,
+    lastActiveDate: null,
+    activeDates: [],
+    immersionOnlyDates: [],
+  };
 }
 
-function dayKey(d: Date) {
+/** Chave `yyyy-mm-dd` no horário local. */
+export function dayKey(d: Date) {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
@@ -29,6 +38,7 @@ function normalize(parsed: Partial<StreakState> | null | undefined): StreakState
     longest: parsed?.longest ?? 0,
     lastActiveDate: parsed?.lastActiveDate ?? null,
     activeDates: parsed?.activeDates ?? [],
+    immersionOnlyDates: parsed?.immersionOnlyDates ?? [],
   };
 }
 
@@ -84,12 +94,20 @@ function getServerSnapshot(): StreakState {
  * screen that completes one of the activities that count toward the streak
  * (finishing a mission, a vocabulary review, a goal step, …). Bumping the
  * streak and showing the celebration only happens once per calendar day —
- * extra calls on the same day are silent.
+ * extra calls on the same day are silent. Immersion logs pass `immersion: true`:
+ * they keep the streak but don't count as study (see `getStudyDates`).
  */
-export function registerActivity(): { streak: number; isFirstToday: boolean } {
+export function registerActivity({ immersion = false } = {}): {
+  streak: number;
+  isFirstToday: boolean;
+} {
   const s = ensureState();
   const today = dayKey(new Date());
   if (s.lastActiveDate === today) {
+    // Estudou depois de registrar imersão: o dia passa a valer como estudo.
+    if (!immersion && s.immersionOnlyDates.includes(today)) {
+      setState({ ...s, immersionOnlyDates: s.immersionOnlyDates.filter((d) => d !== today) });
+    }
     return { streak: s.current, isFirstToday: false };
   }
   const yesterday = dayKey(new Date(Date.now() - DAY_MS));
@@ -99,9 +117,21 @@ export function registerActivity(): { streak: number; isFirstToday: boolean } {
     longest: Math.max(s.longest, nextCurrent),
     lastActiveDate: today,
     activeDates: [...s.activeDates, today].slice(-MAX_TRACKED_DAYS),
+    immersionOnlyDates: immersion
+      ? [...s.immersionOnlyDates, today].slice(-MAX_TRACKED_DAYS)
+      : s.immersionOnlyDates,
   };
   setState(next);
   return { streak: nextCurrent, isFirstToday: true };
+}
+
+/**
+ * Dias com estudo, usados pelo contrato de estudo (lembretes, blocos perdidos, aderência).
+ * Um dia só com imersão registrada fica de fora.
+ */
+export function getStudyDates(state: StreakState): string[] {
+  const immersionOnly = new Set(state.immersionOnlyDates);
+  return state.activeDates.filter((d) => !immersionOnly.has(d));
 }
 
 /** Dias com atividade válida como `Date` (meia-noite local). */

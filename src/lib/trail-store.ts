@@ -16,7 +16,7 @@ import {
   getTrackActivities,
   getUnitOf,
   getVisibleUnits,
-  isReviewSection,
+  isBelowTrack,
   type Activity,
   type Course,
   type Unit,
@@ -147,15 +147,15 @@ export function isActivityDone(current: State, activityId: string): boolean {
   return current.completed[activityId] !== undefined;
 }
 
-/** A atividade está numa seção de revisão (nível abaixo do que a pessoa segue)? Sem `level`, nunca. */
-function isReviewActivity(activity: Activity, level?: string): boolean {
-  return level !== undefined && isReviewSection(getSectionOf(getUnitOf(activity)), level);
+/** A atividade é de um nível abaixo do que a pessoa segue? Sem `level`, nunca. */
+function isBelowLevel(activity: Activity, level?: string): boolean {
+  return level !== undefined && isBelowTrack(getSectionOf(getUnitOf(activity)), level);
 }
 
 /**
  * Liberação linear: tudo antes da primeira atividade pendente está concluído; ela é a "atual".
- * Com `level` (nível do perfil), só conta a trilha do nível da pessoa — as seções de revisão
- * (níveis abaixo) ficam abertas e não travam nem viram "atual".
+ * Com `level` (nível do perfil), só conta a trilha do nível da pessoa — os níveis abaixo não
+ * travam o nível dela.
  */
 export function getCurrent(
   current: State,
@@ -172,9 +172,9 @@ export function getActivityStatus(
   level?: string,
 ): ActivityStatus {
   if (isActivityDone(current, activity.id)) return "concluida";
-  if (isReviewActivity(activity, level)) return "atual";
+  if (isBelowLevel(activity, level)) return "atual";
   const previous = getPreviousActivity(activity);
-  if (!previous || isReviewActivity(previous, level)) return "atual";
+  if (!previous || isBelowLevel(previous, level)) return "atual";
   return isActivityDone(current, previous.id) ? "atual" : "bloqueada";
 }
 

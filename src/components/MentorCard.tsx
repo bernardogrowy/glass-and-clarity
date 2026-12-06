@@ -3,11 +3,14 @@ import { ArrowRight, Compass, Settings2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { MissedBlockSheet, type MissedTarget } from "@/components/MissedBlockSheet";
+import { PremiumUpsellCard } from "@/components/premium/PremiumUi";
+import { useAccess } from "@/lib/access";
 import { getLesson } from "@/lib/lessons";
 import { snoozeSlot, useInbox } from "@/lib/notifications-store";
+import { FEATURE_INFO } from "@/lib/premium-config";
 import { useProfileStore } from "@/lib/profile-store";
 import { COMPETENCY_INFO, type Competency } from "@/lib/progress-store";
-import { useStreakStore } from "@/lib/streak-store";
+import { getStudyDates, useStreakStore } from "@/lib/streak-store";
 import {
   NEAR_MINUTES,
   buildMentorMessage,
@@ -75,6 +78,7 @@ export function MentorCard() {
   const plan = useStudyPlan();
   const streak = useStreakStore();
   const inbox = useInbox();
+  const locked = useAccess().isFeatureLocked("mentor");
   // O relógio só existe no cliente; evita divergência na hidratação.
   const [now, setNow] = useState<Date | null>(null);
   const [target, setTarget] = useState<MissedTarget | null>(null);
@@ -86,7 +90,16 @@ export function MentorCard() {
   }, []);
 
   if (!now) return null;
-  const message = buildMentorMessage(plan, streak.activeDates, now, inbox.snoozes);
+  if (locked) {
+    return (
+      <PremiumUpsellCard
+        className="mt-6"
+        title={FEATURE_INFO.mentor.title}
+        body={FEATURE_INFO.mentor.description}
+      />
+    );
+  }
+  const message = buildMentorMessage(plan, getStudyDates(streak), now, inbox.snoozes);
 
   if (message.kind === "convite") {
     return (

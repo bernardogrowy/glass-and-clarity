@@ -1,0 +1,10 @@
+# Copie para `.dev.vars` (nesta pasta; o Git ignora) e preencha com valores do MODO DE TESTE.
+STRIPE_SECRET_KEY=
+# Mostrado pelo `stripe listen`.
+STRIPE_WEBHOOK_SECRET=
+# O JSON da chave da conta de serviço, em uma linha só, entre aspas simples.
+FIREBASE_SERVICE_ACCOUNT=
+STRIPE_PRICE_MONTH=
+STRIPE_PRICE_YEAR=
+# Endereço do app em desenvolvimento (o do `npm run mobile` e o do computador).
+ALLOWED_ORIGINS=http://localhost:5173,http://192.168.0.10:5173

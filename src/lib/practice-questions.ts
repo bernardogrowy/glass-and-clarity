@@ -12,14 +12,14 @@ export type PracticeQuestion = {
   wordId: string;
   unitId: string;
   unitTitle: string;
-  kind: "dialogo" | "significado";
+  kind: "dialogo" | "significado" | "lacuna";
   /** Instrução curta, em português. */
   instruction: string;
-  /** Texto principal: a fala da Hi (diálogo) ou a expressão em inglês (significado). */
+  /** Texto principal: a fala da Hi (diálogo) ou a expressão em inglês (significado). "Complete the sentence." na lacuna. */
   prompt: string;
   /** Tradução da fala da Hi (só no diálogo). */
   promptPt?: string;
-  /** Diálogo: a resposta com a lacuna no meio. */
+  /** Diálogo e lacuna: a frase com a lacuna no meio. */
   sentence?: { before: string; after: string };
   options: string[];
   /** Índice da opção certa em `options`. */
@@ -118,6 +118,82 @@ export function makeSignificadoQuestion(
     prompt: word.en,
     options,
     correct: options.indexOf(word.pt),
+    example: { en: word.example, pt: word.examplePt },
+  };
+}
+
+/** Variantes "simples" de um item ("hello / hi" → hello, hi; "apply (for a job)" → apply). */
+function wordVariants(en: string): string[] {
+  return en
+    .split("/")
+    .map((v) =>
+      v
+        .replace(/\([^)]*\)/g, "")
+        .replace(/\.\.\.|[?!]/g, "")
+        .replace(/\s+/g, " ")
+        .trim(),
+    )
+    .filter((v) => v.length > 0);
+}
+
+/** Onde a palavra aparece na frase de exemplo (a variante que ocorre, sem diferenciar maiúsculas). */
+function findInExample(word: LessonWord): { index: number; text: string } | null {
+  const lower = word.example.toLowerCase();
+  for (const variant of wordVariants(word.en)) {
+    const index = lower.indexOf(variant.toLowerCase());
+    if (index !== -1) return { index, text: word.example.slice(index, index + variant.length) };
+  }
+  return null;
+}
+
+/** A palavra serve para a pergunta de lacuna: ela aparece, em inglês, na própria frase de exemplo. */
+export function canMakeLacunaQuestion(word: LessonWord): boolean {
+  return findInExample(word) !== null;
+}
+
+/**
+ * "Complete a frase": a frase de exemplo em inglês com a palavra trocada por uma lacuna, e as
+ * opções também em inglês (a certa mais até 3 de outras palavras de `pool`). Tudo em inglês de
+ * propósito: no teste, só a instrução fica em português.
+ */
+export function makeLacunaQuestion(
+  unit: Unit,
+  word: LessonWord,
+  pool: readonly LessonWord[],
+  random: () => number,
+): PracticeQuestion {
+  const found = findInExample(word)!;
+  const before = word.example.slice(0, found.index).trimEnd();
+  const after = word.example.slice(found.index + found.text.length).trimStart();
+  const startsSentence = before === "";
+  const format = (text: string) =>
+    startsSentence ? text.charAt(0).toUpperCase() + text.slice(1) : text.toLowerCase();
+
+  const correctText = format(found.text);
+  const taken = new Set([correctText.toLowerCase()]);
+  const distractors: string[] = [];
+  for (const other of shuffled(pool, random)) {
+    if (other.id === word.id) continue;
+    const variant = wordVariants(other.en)[0];
+    if (!variant || variant.length > 24) continue;
+    const text = format(variant);
+    if (taken.has(text.toLowerCase())) continue;
+    taken.add(text.toLowerCase());
+    distractors.push(text);
+    if (distractors.length === 3) break;
+  }
+  const options = shuffled([correctText, ...distractors], random);
+  return {
+    id: `${unit.id}:lacuna:${word.id}`,
+    wordId: word.id,
+    unitId: unit.id,
+    unitTitle: unit.title,
+    kind: "lacuna",
+    instruction: "Complete a frase com a opção certa.",
+    prompt: "Complete the sentence.",
+    sentence: { before, after },
+    options,
+    correct: options.indexOf(correctText),
     example: { en: word.example, pt: word.examplePt },
   };
 }

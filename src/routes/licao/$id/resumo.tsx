@@ -3,11 +3,14 @@ import { ArrowRight, Flame } from "lucide-react";
 import { useEffect } from "react";
 import { AppShell } from "@/components/AppShell";
 import { MascotAvatar } from "@/components/MascotAvatar";
+import { PremiumUpsellCard } from "@/components/premium/PremiumUi";
+import { useAccess } from "@/lib/access";
+import { FEATURE_INFO } from "@/lib/premium-config";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { finishLesson, useLessonStore } from "@/lib/lesson-store";
 import { getLesson } from "@/lib/lessons";
 import { useProfileStore } from "@/lib/profile-store";
-import { useCourseLock } from "@/lib/use-lesson-step";
+import { useLessonLock } from "@/lib/use-lesson-step";
 import { CHECKPOINT_PASS_ACCURACY, getActivity, getCourseOfActivity, getUnitOf } from "@/lib/trail";
 import { getAdjacentUnit, isActivityDone, isUnitDone, useTrailStore } from "@/lib/trail-store";
 
@@ -32,7 +35,8 @@ function Resumo() {
   const store = useLessonStore();
   const profile = useProfileStore();
   const trail = useTrailStore();
-  const locked = useCourseLock(id);
+  const locked = useLessonLock(id);
+  const access = useAccess();
   const lesson = getLesson(id);
   const session = store.session?.lessonId === id ? store.session : null;
   const summary = session?.summary;
@@ -144,6 +148,14 @@ function Resumo() {
                   ? "Seu curso foi atualizado com este progresso."
                   : "Sua trilha foi atualizada com este progresso."}
         </p>
+      )}
+
+      {unitDone && nextUnit && access.isUnitLocked(nextUnit) && (
+        <PremiumUpsellCard
+          className="mt-4"
+          title={`Destrave a unidade ${nextUnit.number}`}
+          body={FEATURE_INFO.trilha.description}
+        />
       )}
 
       <div className="mt-6 space-y-3">

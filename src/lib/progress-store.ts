@@ -180,15 +180,6 @@ function generateSteps(data: {
   return steps;
 }
 
-export function previewSteps(data: {
-  prazo: string;
-  frequenciaPorSemana: number;
-  competencias: Competency[];
-  situacao: string;
-}): Step[] {
-  return generateSteps(data);
-}
-
 export function createGoal(data: {
   objetivo: string;
   situacao: string;
@@ -204,16 +195,10 @@ export function createGoal(data: {
   return goal;
 }
 
-export function toggleStep(goalId: string, stepId: string) {
+/** Edita os dados da meta; id, data de criação e etapas salvas ficam como estão. */
+export function updateGoal(goalId: string, data: Omit<Goal, "id" | "steps" | "createdAt">) {
   const s = ensureState();
-  setState({
-    ...s,
-    goals: s.goals.map((g) =>
-      g.id === goalId
-        ? { ...g, steps: g.steps.map((st) => (st.id === stepId ? { ...st, done: !st.done } : st)) }
-        : g,
-    ),
-  });
+  setState({ ...s, goals: s.goals.map((g) => (g.id === goalId ? { ...g, ...data } : g)) });
 }
 
 export function deleteGoal(goalId: string) {
@@ -250,31 +235,6 @@ export function getMinutesThisWeek(current: State, now = new Date()) {
 
 export function getPracticedDatesThisWeek(current: State, now = new Date()) {
   return getSessionsThisWeek(current, now).map((s) => new Date(s.completedAt));
-}
-
-export function getGoalProgress(goal: Goal) {
-  const base = goal.confiancaAtual * 20;
-  if (goal.steps.length === 0) return base;
-  const doneRatio = goal.steps.filter((s) => s.done).length / goal.steps.length;
-  return Math.round(base + doneRatio * (100 - base));
-}
-
-export function getCompetencyScore(
-  competency: Competency,
-  current: State,
-  vocabMasteryPct: number | null,
-): number | null {
-  const relatedGoals = current.goals.filter((g) => g.competencias.includes(competency));
-  const scores = relatedGoals.map(getGoalProgress);
-  if (competency === "vocabulario" && vocabMasteryPct !== null) scores.push(vocabMasteryPct);
-  if (scores.length === 0) return null;
-  return Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
-}
-
-export function getCompetencyTier(score: number): "low" | "mid" | "high" {
-  if (score < 40) return "low";
-  if (score < 75) return "mid";
-  return "high";
 }
 
 /** Ligação com o Firestore (users/{uid}/data/progress). Ver cloud-sync.ts. */

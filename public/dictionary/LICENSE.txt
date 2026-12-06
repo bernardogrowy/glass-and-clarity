@@ -1,0 +1,10 @@
+Dicionário inglês → português derivado do WikDict (https://www.wikdict.com/), com dados do
+Wiktionary (https://www.wiktionary.org/) extraídos pelo DBnary.
+
+Licença: Creative Commons Atribuição-CompartilhaIgual 4.0 (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Arquivo de origem: en-pt.sqlite3, de 2026-11-25.
+Alterações: somente as colunas de palavra e tradução; grafias unificadas em minúsculas;
+marcação de wiki removida; no máximo 8 traduções por entrada; um arquivo JSON por letra.
+Estes arquivos são distribuídos sob a mesma licença.

@@ -1,29 +1,23 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Mic, Trophy, Flame, Plus, Check, Circle, ArrowRight } from "lucide-react";
+import { Mic, Trophy, Flame, ArrowRight } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { SkillPerformance } from "@/components/SkillPerformance";
 import { ActivityWeek } from "@/components/ActivityWeek";
 import { GoalWizard } from "@/components/GoalWizard";
-import { StreakCelebration } from "@/components/StreakCelebration";
+import { GoalsSection } from "@/components/GoalsSection";
 import { Progress } from "@/components/ui/progress";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { getVocabMasteryPct, useFlashcardsStore } from "@/lib/flashcards-store";
 import { getFirstTryPct, getWordsAtStage, useLessonStore } from "@/lib/lesson-store";
 import {
-  COMPETENCY_INFO,
-  COMPETENCY_LIST,
-  getCompetencyScore,
-  getCompetencyTier,
-  getGoalProgress,
   getMinutesThisWeek,
   getPracticedDatesThisWeek,
   getSessionsThisWeek,
   getWeekRange,
-  toggleStep,
   useProgressStore,
 } from "@/lib/progress-store";
 import { useProfileStore } from "@/lib/profile-store";
-import { registerActivity, useStreakStore } from "@/lib/streak-store";
+import { useStreakStore } from "@/lib/streak-store";
 import { ACTIVITIES } from "@/lib/trail";
 import { getCurrent, getTotalDone, getUnitProgress, useTrailStore } from "@/lib/trail-store";
 
@@ -58,17 +52,6 @@ function Progresso() {
   const trailUnit = trailCurrent ? getUnitProgress(trail, trailCurrent.unit) : null;
   const trailDone = getTotalDone(trail);
   const [wizardOpen, setWizardOpen] = useState(false);
-  const [openGoalId, setOpenGoalId] = useState<string | null>(null);
-  const [streakInfo, setStreakInfo] = useState<number | null>(null);
-  const openGoal = progress.goals.find((g) => g.id === openGoalId) ?? null;
-
-  const handleToggleStep = (goalId: string, stepId: string, wasDone: boolean) => {
-    toggleStep(goalId, stepId);
-    if (wasDone) return;
-    const result = registerActivity();
-    if (result.isFirstToday) setStreakInfo(result.streak);
-  };
-
   const vocabStages = [
     { label: "Descobertas", n: getWordsAtStage(lessons, 1) },
     { label: "Reconhecidas", n: getWordsAtStage(lessons, 2) },
@@ -88,20 +71,10 @@ function Progresso() {
     .map((c) => new Date(c.lastReviewedAt!));
   const practicedDates = [...getPracticedDatesThisWeek(progress), ...flashcardReviewDatesThisWeek];
 
-  const competencyScores = COMPETENCY_LIST.map((c) => ({
-    id: c,
-    score: getCompetencyScore(c, progress, c === "vocabulario" ? vocabMasteryPct : null),
-  }));
-  const topCompetency = [...competencyScores]
-    .filter((c) => c.score !== null)
-    .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))[0];
-
   const narrative = [
     `Você praticou ${minutes} minuto${minutes === 1 ? "" : "s"} essa semana.`,
     sessionsThisWeek.length > 0
-      ? `Completou ${sessionsThisWeek.length} missã${sessionsThisWeek.length === 1 ? "o" : "es"}${
-          topCompetency ? ` e evoluiu em "${COMPETENCY_INFO[topCompetency.id].label}"` : ""
-        }.`
+      ? `Completou ${sessionsThisWeek.length} missã${sessionsThisWeek.length === 1 ? "o" : "es"}.`
       : "Ainda não concluiu nenhuma missão essa semana.",
   ].join(" ");
 
@@ -199,117 +172,11 @@ function Progresso() {
         )}
       </section>
 
-      <h2 className="mt-10 mb-4 font-display text-2xl">Progresso por competência</h2>
-      <div className="space-y-4">
-        {competencyScores.map(({ id, score }) => {
-          const info = COMPETENCY_INFO[id];
-          if (score === null) {
-            return (
-              <div key={id} className="surface rounded-3xl p-4">
-                <p className="font-medium">{info.label}</p>
-                <button
-                  onClick={() => setWizardOpen(true)}
-                  className="mt-1 text-xs text-muted-foreground underline underline-offset-2"
-                >
-                  Ainda sem dados — crie uma meta ligada a essa competência
-                </button>
-              </div>
-            );
-          }
-          const tier = getCompetencyTier(score);
-          return (
-            <div key={id} className="surface rounded-3xl p-4">
-              <div className="flex items-center justify-between">
-                <p className="font-medium">{info.label}</p>
-                <span className="text-sm text-muted-foreground">{score}%</span>
-              </div>
-              <Progress value={score} className="mt-3" />
-              <p className="mt-2 text-xs text-muted-foreground">{info[tier]}</p>
-            </div>
-          );
-        })}
-      </div>
+      <SkillPerformance trail={trail} />
 
-      <div className="mt-10 flex items-center justify-between">
-        <h2 className="font-display text-2xl">Minhas metas</h2>
-        <button
-          onClick={() => setWizardOpen(true)}
-          aria-label="Nova meta"
-          className="glass press grid h-10 w-10 place-items-center rounded-full"
-        >
-          <Plus className="h-4 w-4" />
-        </button>
-      </div>
-      {progress.goals.length === 0 ? (
-        <div className="surface mt-4 rounded-3xl p-6 text-center text-sm text-muted-foreground">
-          Você ainda não criou nenhuma meta. Toque no "+" pra começar.
-        </div>
-      ) : (
-        <div className="mt-4 space-y-3">
-          {progress.goals.map((goal) => {
-            const goalScore = getGoalProgress(goal);
-            const done = goal.steps.filter((s) => s.done).length;
-            return (
-              <button
-                key={goal.id}
-                onClick={() => setOpenGoalId(goal.id)}
-                className="surface press w-full rounded-3xl p-4 text-left"
-              >
-                <p className="font-medium">{goal.objetivo}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Até {new Date(goal.prazo).toLocaleDateString("pt-BR")} · {done}/
-                  {goal.steps.length} etapas
-                </p>
-                <Progress value={goalScore} className="mt-3" />
-              </button>
-            );
-          })}
-        </div>
-      )}
+      <GoalsSection goals={progress.goals} onCreateGoal={() => setWizardOpen(true)} />
 
       <GoalWizard open={wizardOpen} onOpenChange={setWizardOpen} />
-
-      <Dialog open={!!openGoal} onOpenChange={(o) => !o && setOpenGoalId(null)}>
-        <DialogContent className="surface max-h-[80vh] overflow-y-auto rounded-3xl border-none">
-          {openGoal && (
-            <>
-              <DialogHeader>
-                <DialogTitle className="font-display text-2xl">{openGoal.objetivo}</DialogTitle>
-              </DialogHeader>
-              <p className="text-sm text-muted-foreground">{openGoal.situacao}</p>
-              <ul className="mt-4 space-y-2">
-                {openGoal.steps.map((s) => (
-                  <li key={s.id}>
-                    <button
-                      onClick={() => handleToggleStep(openGoal.id, s.id, s.done)}
-                      className="flex w-full items-center gap-3 rounded-2xl bg-muted px-4 py-3 text-left"
-                    >
-                      {s.done ? (
-                        <Check className="h-4 w-4 shrink-0 text-accent" />
-                      ) : (
-                        <Circle className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      )}
-                      <span
-                        className={
-                          s.done ? "text-sm text-muted-foreground line-through" : "text-sm"
-                        }
-                      >
-                        {s.label}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      <StreakCelebration
-        streak={streakInfo ?? 0}
-        open={streakInfo !== null}
-        onOpenChange={(open) => !open && setStreakInfo(null)}
-      />
     </AppShell>
   );
 }
