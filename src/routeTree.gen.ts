@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BaralhosRouteImport } from './routes/baralhos'
+import { Route as CelularRouteImport } from './routes/celular'
 import { Route as CursosRouteImport } from './routes/cursos'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as NotificacoesRouteImport } from './routes/notificacoes'
@@ -41,6 +42,11 @@ const IndexRoute = IndexRouteImport.update({
 const BaralhosRoute = BaralhosRouteImport.update({
   id: '/baralhos',
   path: '/baralhos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CelularRoute = CelularRouteImport.update({
+  id: '/celular',
+  path: '/celular',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CursosRoute = CursosRouteImport.update({
@@ -152,6 +158,7 @@ const LicaoIdResumoRoute = LicaoIdResumoRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/baralhos': typeof BaralhosRoute
+  '/celular': typeof CelularRoute
   '/cursos': typeof CursosRoute
   '/login': typeof LoginRoute
   '/notificacoes': typeof NotificacoesRoute
@@ -177,6 +184,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/baralhos': typeof BaralhosRoute
+  '/celular': typeof CelularRoute
   '/cursos': typeof CursosRoute
   '/login': typeof LoginRoute
   '/notificacoes': typeof NotificacoesRoute
@@ -203,6 +211,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/baralhos': typeof BaralhosRoute
+  '/celular': typeof CelularRoute
   '/cursos': typeof CursosRoute
   '/login': typeof LoginRoute
   '/notificacoes': typeof NotificacoesRoute
@@ -230,6 +239,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/baralhos'
+    | '/celular'
     | '/cursos'
     | '/login'
     | '/notificacoes'
@@ -255,6 +265,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/baralhos'
+    | '/celular'
     | '/cursos'
     | '/login'
     | '/notificacoes'
@@ -280,6 +291,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/baralhos'
+    | '/celular'
     | '/cursos'
     | '/login'
     | '/notificacoes'
@@ -306,6 +318,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BaralhosRoute: typeof BaralhosRoute
+  CelularRoute: typeof CelularRoute
   CursosRoute: typeof CursosRoute
   LoginRoute: typeof LoginRoute
   NotificacoesRoute: typeof NotificacoesRoute
@@ -343,6 +356,13 @@ declare module '@tanstack/react-router' {
       path: '/baralhos'
       fullPath: '/baralhos'
       preLoaderRoute: typeof BaralhosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/celular': {
+      id: '/celular'
+      path: '/celular'
+      fullPath: '/celular'
+      preLoaderRoute: typeof CelularRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cursos': {
@@ -498,6 +518,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BaralhosRoute: BaralhosRoute,
+  CelularRoute: CelularRoute,
   CursosRoute: CursosRoute,
   LoginRoute: LoginRoute,
   NotificacoesRoute: NotificacoesRoute,
