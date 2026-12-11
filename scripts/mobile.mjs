@@ -21,6 +21,7 @@ await QRCode.toFile(qrFile, url, {
 });
 
 console.log(`\nURL: ${url}`);
+console.log(`Prévia de celular no computador: http://localhost:${PORT}/celular`);
 console.log(`QR code salvo em: ${qrFile}\n`);
 
 if (process.platform === "win32") {

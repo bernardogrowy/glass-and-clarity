@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
@@ -130,6 +131,11 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  // A prévia de celular (só em dev) é uma moldura: o app de verdade roda dentro do iframe,
+  // então ela não passa pelo login nem mostra banners.
+  if (import.meta.env.DEV && pathname === "/celular") return <Outlet />;
 
   return (
     <QueryClientProvider client={queryClient}>
